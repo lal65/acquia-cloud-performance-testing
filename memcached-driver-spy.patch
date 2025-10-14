@@ -1,0 +1,26 @@
+diff --git a/docroot/modules/contrib/memcache/src/Driver/MemcachedDriver.php b/docroot/modules/contrib/memcache/src/Driver/MemcachedDriver.php
+index 9f8f97fd8d..ea3478fc9e 100755
+--- a/docroot/modules/contrib/memcache/src/Driver/MemcachedDriver.php
++++ b/docroot/modules/contrib/memcache/src/Driver/MemcachedDriver.php
+@@ -14,8 +14,21 @@ public function set($key, $value, $exp = 0, $flag = FALSE) {
+     $collect_stats = $this->statsInit();
+ 
+     $full_key = $this->key($key);
++
++    // Spy to see exact calls...
++    $count = &drupal_static('memcache_set_count', 0);
++    ++$count;
++
++    $then = microtime(TRUE);
++
+     $result = $this->memcache->set($full_key, $value, $exp);
+ 
++    $now = microtime(TRUE);
++
++    // Spy to see wall time...
++    $micros = &drupal_static('memcache_wall_time', 0);
++    $micros += ($now - $then);
++
+     // Something bad happened. Let's log the problem.
+     if (!$result && $this->settings->get('debug')) {
+       $result_code = $this->memcache->getResultCode();
